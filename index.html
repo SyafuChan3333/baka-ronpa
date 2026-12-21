@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>バカ論破</title>
+<meta name="claude:search" content="バカ論破は、正論を言ってくる相手をめちゃくちゃな屁理屈で言い負かすブラウザゲーム。「目のつけどころ」と「つまり」を組み合わせてバカ理論を完成させる。まともなことを言うと失敗。通常モード10問と、時間制限つきの耐久モードがある。ピンクとチョコ色のポップな漫画風。">
+<meta name="description" content="正論を、めちゃくちゃな理屈で言い負かすブラウザゲーム。まともなことを言ったら負け。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ff8fb0;--deep:#f2628d;--choco:#3b1a14;--cream:#fff6e6;--yel:#ffd93b;--red:#d9213b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pink);color:var(--choco);font:800 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-height:48px;border:3px solid var(--choco);border-radius:16px;background:#fff;padding:9px 14px;box-shadow:0 4px 0 var(--choco)}
+button:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+button.go{background:var(--yel);font-size:18px}
+[hidden]{display:none!important}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#title,#end{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;text-align:center;background:repeating-conic-gradient(from 0deg at 50% 38%,#ff8fb0 0 10deg,#ff9fbc 10deg 20deg)}
+#title h1{font-size:clamp(52px,15vw,104px);color:#fff;-webkit-text-stroke:12px var(--choco);paint-order:stroke fill;transform:rotate(-4deg)}
+#donut{width:min(44vw,230px);animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:min(100%,520px)}
+.modes small{display:block;font-weight:500;font-size:14px}
+#title p{margin:0;max-width:30em}
+</style>
+<main id="title">
+  <h1>バカ論破</h1>
+  <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="穴の開いたドーナツ">
+    <g fill="none" stroke-linecap="round"><circle cx="100" cy="100" r="60" stroke="#3b1a14" stroke-width="68"/><circle cx="100" cy="100" r="60" stroke="#e9a558" stroke-width="58"/>
+    <circle cx="100" cy="100" r="60" stroke="#6b3022" stroke-width="42"/><path d="M52 72a56 56 0 0 1 44-34" stroke="#97533f" stroke-width="7"/>
+    <g stroke-width="7"><path d="M140 46l9 6M44 112l3 10M92 158l11 2M158 104l-2 11" stroke="#ffd93b"/><path d="M118 38l-9 5M62 140l8 7M150 138l-8 6" stroke="#ff8fb0"/><path d="M58 88l9-6M128 158l9-6M146 76l9 4" stroke="#fff6e6"/></g></g>
+  </svg>
+  <p>正論を、めちゃくちゃな理屈で言い負かせ。<br>まともなことを言ったら負け。</p>
+  <div class="modes">
+    <button class="go" id="mNormal">通常モード<small>10問・じっくり選べる</small></button>
+    <button class="go" id="mEndless">耐久モード<small>時間制限あり・3回失敗で終了</small></button>
+  </div>
+  <p id="best"></p>
+</main>
+
+<style>
+#game{height:100%;min-height:600px;display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--choco);color:var(--cream)}
+#bar b{color:var(--yel);font-size:20px}
+#bar button{margin-left:auto;min-height:44px;padding:4px 12px;font-size:14px;color:var(--choco);box-shadow:none}
+#stage{flex:1 1 0;min-height:250px;position:relative;overflow:hidden;background:repeating-conic-gradient(from 0deg at 26% 70%,#ff8fb0 0 9deg,#ff9fbc 9deg 18deg)}
+#stage::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:#8a4433;border-top:4px solid var(--choco)}
+#foe{position:absolute;left:max(0px,calc(50% - 370px));bottom:30px;height:min(66%,300px);width:44%;max-width:300px}
+#foe svg{width:100%;height:100%}
+.say{position:absolute;z-index:2;background:#fff;border:3px solid var(--choco);border-radius:22px;padding:10px 16px}
+#claim{top:12px;left:max(12px,calc(50% - 360px));font-size:clamp(19px,5vw,28px);line-height:1.3;max-width:min(88%,560px)}
+#claim::after{content:"";position:absolute;left:70px;bottom:-14px;width:22px;height:22px;background:#fff;border:solid var(--choco);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
+#mine{right:max(12px,calc(50% - 360px));bottom:46px;width:min(56%,420px);background:var(--yel);font-size:clamp(15px,4vw,21px);line-height:1.4}
+#stamp{position:absolute;z-index:3;right:max(10px,calc(50% - 350px));top:102px;font-size:clamp(38px,11vw,76px);color:#fff;-webkit-text-stroke:10px var(--red);paint-order:stroke fill;transform:rotate(-7deg);white-space:nowrap}
+#stamp.sm{font-size:clamp(28px,8vw,52px);-webkit-text-stroke-color:#4b5563}
+.pop{animation:pop .3s cubic-bezier(.2,1.8,.5,1)}
+@keyframes pop{from{transform:scale(2.4) rotate(-20deg);opacity:0}}
+.hit{animation:hit .5s}
+@keyframes hit{20%{transform:translateX(-22px) rotate(-9deg)}50%{transform:translateX(14px) rotate(6deg)}75%{transform:translateX(-8px)}}
+#time{height:10px;background:#fff}
+#time i{display:block;height:100%;width:100%;background:var(--red)}
+#panel{background:var(--cream);border-top:4px solid var(--choco);padding:12px 16px 20px}
+#panel>div{max-width:760px;margin:auto}
+#ask{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:8px;font-size:18px}
+#ask span{flex:1}
+#ask button{min-height:44px;padding:4px 12px;font-size:14px;box-shadow:none}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:11px 12px}
+#opts button{text-align:left;line-height:1.35}
+#res{display:grid;gap:10px}
+#res p{margin:0}
+#res .st{font-size:20px;color:var(--red)}
+#res .hint{font-weight:500}
+</style>
+<main id="game" hidden>
+  <div id="bar"><span id="no"></span><span>得点 <b id="score">0</b></span><span id="life"></span><button id="snd">音 オン</button></div>
+  <div id="stage">
+    <div class="say" id="claim"></div>
+    <div id="foe"></div>
+    <div class="say" id="mine" aria-live="polite" hidden></div>
+    <div class="big" id="stamp" hidden></div>
+  </div>
+  <div id="time" hidden><i></i></div>
+  <div id="panel"><div>
+    <div id="pick"><div id="ask"><span></span><button id="back">選び直す</button></div><div id="opts"></div></div>
+    <div id="res" hidden></div>
+  </div></div>
+</main>
+
+<style>
+#end h2{font-size:clamp(32px,8.5vw,52px)}
+#end .big{font-size:clamp(56px,16vw,96px);color:#fff;-webkit-text-stroke:10px var(--choco);paint-order:stroke fill}
+#end p{margin:0}
+#log{list-style:none;margin:0;padding:0;width:min(100%,640px);display:grid;gap:10px;text-align:left}
+#log li{background:#fff;border:3px solid var(--choco);border-radius:16px;padding:10px 14px}
+#log small{display:block;font-weight:500;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+</style>
+<main id="end" hidden>
+  <p id="eMode"></p><h2 id="rank"></h2><div class="big" id="eScore"></div><p id="eSub"></p>
+  <ul id="log"></ul>
+  <div class="row"><button class="go" id="again">もう一回</button><button id="copy">結果をコピー</button><button id="home">タイトルへ</button></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+/* お題データ：ここに足すだけで増える
+   w:相手(0メガネ 1おかん 2先生) c:正論 p:[目のつけどころ,つまり](上から★3,2,1) s:まともな答え(選ぶと負け) r:★3で論破したときの相手の反応 */
+const T=[
+{w:0,c:'ドーナツ食べると太るよ',p:[['真ん中に穴が開いてる','カロリーは穴から漏れて、もう残ってない'],['形が「0」に見える','これは形じゃなくてカロリー表示'],['油でしっかり揚げてある','熱に弱いカロリーは、もう全滅してる']],s:['たまに1個食べるだけ','食べすぎなければ問題ない'],r:'じゃあ穴のないあんドーナツは……いや、待って'},
+{w:1,c:'早く寝なさい！',p:[['布団がもう横になってる','先に寝てる布団を起こすのはかわいそう'],['今、夜中の2時','2時は1日の中でもかなり「早い」時間'],['地球の裏側はまだ昼','地球全体で平均すると、今は夕方']],s:['明日は休み','朝ゆっくり起きても困らない'],r:'布団に気をつかう前に親に気をつかいなさい！'},
+{w:1,c:'部屋を片づけなさい！',p:[['どこに何があるか自分でも分からない','泥棒にも分からないから、最強の防犯'],['床に全部ならんでる','これは業界最大級の「見せる収納」'],['宇宙はどんどん散らかっていくらしい','片づけると宇宙にケンカを売ることになる']],s:['今ちょっと手が離せない','週末にまとめて片づける'],r:'泥棒が入ったあとの部屋にしか見えないの！'},
+{w:2,c:'宿題、やってきたか？',p:[['ノートが真っ白','消しゴムの性能が良すぎた証拠'],['宿題の「宿」は、やどの字','旅館に泊まった日だけやればいい'],['先生は答えを全部知ってる','知ってる人にわざわざ教えるのは失礼']],s:['提出日は来週','今日から少しずつやれば間に合う'],r:'書いた跡がないのは……消しゴムがすごいからか……'},
+{w:0,c:'もう10分遅刻だよ',p:[['ヒーローは遅れてやってくる','先に着いてた全員が脇役'],['時計の針はぐるぐる回ってる','次に同じ時刻が来るまで待てば、ぴったり到着'],['家を出た時間は完璧だった','悪いのは、遠くにあるこの場所のほう']],s:['連絡は入れておいた','次から10分早く家を出る'],r:'時間を守った僕が、脇役……？'},
+{w:1,c:'野菜も食べなさい！',p:[['牛は毎日、草を食べてる','牛肉は、草のまとめ食い'],['野菜は逃げずにじっとしてる','無抵抗の相手に手は出せない'],['フライドポテトは畑の出身','もう大盛りサラダを食べ終えてる']],s:['あの苦みが苦手なだけ','スープにすれば食べられる'],r:'じゃあ今日から牛と同じ献立にするからね！'},
+{w:0,c:'少しは貯金しなよ',p:[['お札には人の顔がかいてある','暗い所に閉じ込めるのはかわいそう'],['お金は天下の回りもの','ためると、うちの前で渋滞が起きる'],['財布がとても軽い','肩こり対策がすでに完了してる']],s:['毎月の固定費が高い','まず支出を見直すところから始める'],r:'僕の口座、いったい何人閉じ込めてるんだ……'},
+{w:1,c:'スマホ見すぎ！',p:[['スマホの画面もこっちを向いてる','見すぎじゃなくて、見つめ合い'],['充電が残り3%','最期をみとってやれるのは自分しかいない'],['画面は手のひらサイズ','見た面積なら、壁のほうがずっと見てる']],s:['調べものの途中','終わったら目を休ませる'],r:'母さんとも見つめ合いなさいよ！'},
+{w:0,c:'雨降るから傘持っていきなよ',p:[['降水確率は50%','半分だけ濡れればすむ'],['人間の体は半分以上が水','いまさら水が増えても誤差'],['傘はいつも電車に忘れる','家に忘れておけば、なくす心配がない']],s:['かばんに折りたたみ傘がある','もう準備はできてる'],r:'右半分と左半分、どっちが濡れるんだ……？'},
+{w:1,c:'ゲームは1日1時間！',p:[['ゲームの中では3日たった','1日1時間なら、3時間やる権利がある'],['金星の1日はものすごく長い','金星ルールなら、まだ始めたばかり'],['ロード画面がやたら長い','あれは遊びじゃなくて忍耐の修行']],s:['昨日は1分も遊んでない','2日の合計なら約束は守れてる'],r:'計算が合ってるのが、いちばん腹立つ！'},
+{w:2,c:'運動不足じゃないか？',p:[['地球はすごい速さで回ってる','寝てるだけで毎日ものすごい距離を移動してる'],['心臓は一度も休んでない','体の中で24時間ジムが営業中'],['亀はゆっくりなのに長生き','急がないほうが強いと、亀が証明してる']],s:['時間がなかなか取れない','一駅ぶん歩くことから始める'],r:'先生もきのう、地球ごと走ってたのか……'},
+{w:0,c:'夜中にラーメンはやめなよ',p:[['外が真っ暗','カロリーも暗くて、こっちを見つけられない'],['もう日付が変わった','夜食じゃなくて、超早い朝ごはん'],['湯気が上にのぼってる','悪いものは全部、空へ帰っていった']],s:['二人で半分こするつもり','量が少なければ重くない'],r:'電気、消したほうがいいかな……'},
+{w:1,c:'お風呂入りなさい！',p:[['お風呂が「沸いた」と言ってる','カッとなってる相手には近づかないほうがいい'],['猫はほとんどお風呂に入らない','それであの人気なら、風呂とかわいさは無関係'],['昨日すみずみまで洗った','汚れもまだ引っ越し先を探してる途中']],s:['見てる番組があと5分で終わる','終わったらすぐに入る'],r:'今いちばん沸いてるのは母さんだからね！'},
+{w:2,c:'人の話、聞いてるか？',p:[['耳は右と左に2つある','風通しがよすぎて、話がきれいに抜けていく'],['ずっと目を閉じてた','音質にこだわって聴いてた'],['一度もうなずいてない','首を固定して、話をこぼさないようにしてた']],s:['最後だけ聞き逃した','もう一度言ってもらえれば分かる'],r:'では次から、片方ふさいで話を聞きなさい'},
+{w:1,c:'その服、もう捨てたら？',p:[['あちこち穴が開いてる','通気性が無料でアップグレードされた'],['10年前に買った','流行が一周してくるのを先頭で待ってる'],['首もとがだるだるに伸びてる','いい環境で、のびのび育った']],s:['家の中でしか着てない','傷んだら雑巾にして使い切る'],r:'最終的に、網を着ることになるわよ？'},
+{w:1,c:'つまみ食いしないの！',p:[['毒が入ってるかもしれない','命がけで家族を守った毒見'],['1個減っても見た目は同じ','誰も気づかないなら、事件は起きてない'],['親指と人差し指しか使ってない','食事じゃなくて指先のトレーニング']],s:['味見してと頼まれてた','塩加減を確かめただけ'],r:'作ったの母さんなんだけど！？'},
+{w:2,c:'締め切り、過ぎてるぞ',p:[['ずっとここに座ってた','動いてないんだから、ぶつかってきたのは締め切りのほう'],['ハワイは日本より19時間遅れてる','ハワイの自分は、まだ昨日を生きてる'],['デッドラインは「線」','線には幅がないから、踏んだとは言えない']],s:['作業量を読み間違えた','早めに相談して日程を組み直す'],r:'なるほど、締め切り側の前方不注意か……'},
+{w:1,c:'電気つけっぱなし！',p:[['太陽もずっとつけっぱなし','まず太陽に注意してから来てほしい'],['光は1秒で地球を7周半する','速すぎて、今から消しても間に合わない'],['電球はひとりでぶら下がってる','暗くしたら、さみしくて泣いてしまう']],s:['1分で戻るつもりだった','長く出るときは必ず消してる'],r:'太陽の電気代はうちが払ってないの！'},
+{w:0,c:'ネットで買い物しすぎだよ',p:[['2つとも50%オフだった','足して100%オフ、実質タダ'],['届いた箱がやたら大きい','本体は箱で、中身はおまけ'],['買わなかったら後悔してた','後悔の値段を引けば、むしろ黒字']],s:['必要な物しか買ってない','ちゃんと予算の中に収めてる'],r:'じゃあ3つ買えば、お金がもらえる……？'},
+{w:2,c:'廊下は走るな！',p:[['両足が同時に浮いてた','廊下には触ってないから、空の交通ルールの話'],['廊下がまっすぐで長い','どう見ても滑走路として設計されてる'],['先生も走って追いかけてきた','これは違反じゃなくて、二人の駅伝']],s:['急いでて気がゆるんだ','これからはちゃんと歩く'],r:'空の管轄は……体育科か？ 理科か？'}
+];
+const SHOCK=['一瞬、納得した自分がいる……','反論したいのに、頭が痛くなってきた','だ、誰か通訳を呼んで！','今までの人生は何だったんだ……','言い返す気力がなくなった'];
+const LOST=['ごめん、本当に意味が分からない','前半と後半が他人どうしなんだけど','バカにも筋ってものがあるんだよ','いま二つの話を同時にした？'];
+const SANE=['うん、ふつうにいい考えだね','なんだ、ちゃんと分かってるじゃない','まともか！'];
+const WHO=['正論メガネ','おかん','先生'];
+
+const face=(w,m)=>{
+ const O='stroke="#3b1a14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',skin=['#ffe0c2','#ffd3b0','#f3bd92'][w],top=['#3d7fd6','#fff','#c7372f'][w];
+ const hair=[`<path d="M44 92C36 34 74 18 104 22c44-4 62 28 54 70-6-16-10-24-18-30-24 10-56 8-76 0-10 6-16 16-20 30z" fill="#2b2f4a" ${O}/>`,
+ `<g fill="#7b4a9c" ${O}><circle cx="52" cy="72" r="24"/><circle cx="66" cy="42" r="25"/><circle cx="100" cy="30" r="27"/><circle cx="136" cy="42" r="25"/><circle cx="150" cy="72" r="24"/></g><path d="M58 76q42-34 86 0v-24q-42-24-86 0z" fill="#7b4a9c"/>`,
+ `<path d="M46 86q-6-34 16-46-2 24-6 46zM156 86q6-34-16-46 2 24 6 46z" fill="#777" ${O}/><path d="M92 28q8-18 20-10M104 28q8-12 18-4" fill="none" ${O}/>`][w];
+ const body=w==1?`<path d="M30 240q0-66 70-66t70 66z" fill="#ffb84d" ${O}/><path d="M66 240v-48h68v48z" fill="#fff" ${O}/>`:`<path d="M30 240q0-66 70-66t70 66z" fill="${top}" ${O}/><path d="M82 172l18 24 18-24z" fill="#fff" ${O}/>`+(w?`<path d="M100 196v44" ${O}/><circle cx="100" cy="214" r="7" fill="#ffd93b" ${O}/>`:`<path d="M94 196h12l5 32-11 11-11-11z" fill="#ffd93b" ${O}/>`);
+ const eyes=m=='shock'?`<g fill="#fff" ${O}><circle cx="78" cy="98" r="17"/><circle cx="124" cy="98" r="17"/></g><circle cx="78" cy="98" r="3"/><circle cx="124" cy="98" r="3"/>`
+ :m=='win'?`<path d="M66 100q12-14 24 0M112 100q12-14 24 0" fill="none" ${O}/>`
+ :`<circle cx="78" cy="100" r="6"/><circle cx="124" cy="100" r="6"/><path d="M62 80l26 6M140 80l-26 6" ${O}/>`;
+ const gl=w?'':m=='shock'?`<g fill="none" ${O}><path d="M54 84h42l-6 32H58zM108 74h42l-6 32h-32z"/><path d="M72 84l6 14-8 8M130 74l-6 14 9 14"/></g>`:`<g fill="#bfe6ff66" ${O}><rect x="56" y="82" width="42" height="34" rx="9"/><rect x="104" y="82" width="42" height="34" rx="9"/><path d="M98 96h6"/></g>`;
+ const mouth=m=='shock'?`<path d="M82 134q18-14 36 0l5 28q-23 12-46 0z" fill="#8d1f2d" ${O}/>`:m=='win'?`<path d="M80 134q20 22 42 0z" fill="#8d1f2d" ${O}/>`:`<path d="M84 142q18-12 34 0" fill="none" ${O}/>`;
+ const arm=m=='ask'?`<path d="M160 222q24-10 22-52" fill="none" stroke="#3b1a14" stroke-width="28" stroke-linecap="round"/><path d="M160 222q24-10 22-52" fill="none" stroke="${w==1?'#ffb84d':top}" stroke-width="18" stroke-linecap="round"/><path d="M182 168v-34" stroke="#3b1a14" stroke-width="20" stroke-linecap="round"/><path d="M182 168v-34" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>`:'';
+ const sweat=m=='shock'?`<g fill="#7fd0ff" ${O}><path d="M174 60q12 18 0 22-12-4 0-22zM26 66q12 18 0 22-12-4 0-22z"/></g>`:'';
+ return `<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${WHO[w]}">${body}<path d="M46 88q0-46 55-46t55 46q0 86-55 86T46 88z" fill="${skin}" ${O}/>${hair}${eyes}${gl}${mouth}${arm}${sweat}</svg>`};
+
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const any=a=>a[Math.random()*a.length|0];
+const load=()=>{try{return JSON.parse(localStorage.bakaBest||'{}')}catch{return{}}};
+let S={v:'title'},mute=false,ac,raf,last;
+
+const beep=(...ns)=>{if(mute)return;try{ac=ac||new AudioContext;ac.resume();for(const[f,at,len,type]of ns){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}}catch{}};
+
+const start=mode=>{S={v:'game',mode,q:shuf(T.map((_,i)=>i)),n:0,score:0,combo:0,max:0,ok:0,life:3,log:[]};round()};
+const round=()=>{
+ if(S.n>0&&S.n%T.length==0){const l=S.q.at(-1);do S.q=shuf(S.q);while(S.q[0]==l)}
+ Object.assign(S,{fo:shuf([0,1,2,3]),lo:shuf([0,1,2,3]),f:null,l:null,kind:null});S.lim=S.left=Math.max(8,20-S.n*.5);
+ draw()};
+const cur=()=>T[S.q[S.n%T.length]],pair=i=>i==3?cur().s:cur().p[i];
+
+const judge=()=>{
+ const t=cur(),{f,l}=S;
+ S.kind=f==null||l==null?'time':f==3&&l==3?'sane':f==l?'win':'lost';
+ if(S.kind=='win'){S.star=3-f;S.combo++;S.ok++;S.max=Math.max(S.max,S.combo);S.gain=S.star*100+(S.combo-1)*20;S.score+=S.gain;S.re=f==0?t.r:any(SHOCK);S.log.push([t.c,`${pair(f)[0]}。つまり、${pair(l)[1]}！`,S.star,S.star]);
+  beep([330,0,.1],[440,.1,.1],[660,.2,.12],[880,.32,.35])}
+ else{S.combo=0;S.life--;S.re=S.kind=='sane'?any(SANE):S.kind=='lost'?any(LOST):'……何も言えないの？';beep([220,0,.2,'sawtooth'],[150,.2,.4,'sawtooth'])}
+ draw(true)};
+
+const draw=fresh=>{
+ cancelAnimationFrame(raf);
+ for(const v of['title','game','end'])$(v).hidden=S.v!=v;
+ if(S.v=='title'){const b=load();$('best').textContent=b.normal||b.endless?`自己ベスト　通常 ${b.normal||0}　耐久 ${b.endless||0}`:'';return}
+ if(S.v=='end')return drawEnd();
+ const t=cur(),E=S.mode=='endless',done=!!S.kind,win=S.kind=='win';
+ $('no').textContent=E?`${S.n+1}問目`:`${S.n+1} / 10問`;$('score').textContent=S.score;
+ $('life').textContent=E?`残り${S.life}回`:S.combo>1?`${S.combo}連続`:'';
+ $('claim').textContent=done?S.re:t.c;
+ $('foe').innerHTML=face(t.w,win?'shock':done?'win':'ask');$('foe').className=fresh&&win?'hit':'';
+ const a=S.f==null?'':pair(S.f)[0],b=S.l==null?'':pair(S.l)[1];
+ $('mine').hidden=!a;$('mine').textContent=b?`${a}。つまり、${b}！`:a+'。つまり……';
+ $('stamp').hidden=!done;$('stamp').textContent={win:'論破!!',sane:'まともか',lost:'支離滅裂',time:'時間切れ'}[S.kind]||'';
+ $('stamp').className='big'+(win?'':' sm')+(fresh?' pop':'');
+ $('pick').hidden=done;$('res').hidden=!done;$('time').hidden=!E||done;
+ if(!done){
+  const two=S.f!=null;
+  $('ask').firstChild.textContent=two?'つまり、どういうこと？':'どこに目をつける？';$('back').hidden=!two;
+  $('opts').innerHTML=(two?S.lo:S.fo).map(i=>`<button data-i="${i}">${pair(i)[two?1:0]}</button>`).join('');
+  if(E){last=performance.now();raf=requestAnimationFrame(tick)}
+ }else{
+  const h=win?`<p class="st">${'★'.repeat(S.star)}${'☆'.repeat(3-S.star)}　+${S.gain}点</p>${S.combo>1?`<p>${S.combo}連続論破ボーナス込み</p>`:''}`
+  :S.kind=='sane'?`<p class="st">正論を言ってしまった</p><p class="hint">たとえばバカなら「${t.p[0][0]}。つまり、${t.p[0][1]}！」</p>`
+  :S.kind=='lost'?`<p class="st">バカ理論がつながっていない</p><p class="hint">${S.f==3?'まともな入り口からは、バカになれない。':`この目のつけどころなら「つまり、${pair(S.f)[1]}！」`}</p>`
+  :`<p class="st">だまってしまった</p><p class="hint">考えたら負け。勢いで言い切ろう。</p>`;
+  const fin=E?S.life<1:S.n>8;
+  $('res').innerHTML=h+`<button class="go" id="next">${fin?'結果を見る':'次の正論へ'}</button>`;
+  $('next').onclick=()=>{if(fin)finish();else{S.n++;round()}};if(fresh)$('next').focus({preventScroll:true});
+ }};
+const tick=now=>{S.left-=Math.min(.25,(now-last)/1000);last=now;$('time').firstElementChild.style.width=Math.max(0,S.left/S.lim*100)+'%';if(S.left<=0)return judge();raf=requestAnimationFrame(tick)};
+
+const finish=()=>{const b=load(),k=S.mode;S.v='end';S.rec=S.score>(b[k]||0);if(S.rec)try{b[k]=S.score;localStorage.bakaBest=JSON.stringify(b)}catch{}
+ S.log.sort((x,y)=>y[2]-x[2]);draw();scrollTo(0,0)};
+const rank=()=>{const total=S.n+1,r=S.score/total;if(!S.ok)return'ただの常識人';if(S.mode=='endless')return S.ok>=30?'歩く屁理屈':S.ok>=15?'論破の大バカ者':S.ok>=7?'町内一の口達者':'見習いバカ';return r>=340?'人類最高峰のバカ':r>=250?'論破の大バカ者':r>=150?'なかなかのバカ':r>=70?'見習いバカ':'常識が捨てきれない人'};
+const drawEnd=()=>{
+ $('eMode').textContent=S.mode=='endless'?'耐久モード':'通常モード';$('rank').textContent=rank();$('eScore').textContent=S.score;
+ $('eSub').textContent=`${S.ok}回論破・最大${S.max}連続${S.rec?'・自己ベスト更新！':''}`;$('copy').textContent='結果をコピー';
+ $('log').replaceChildren(...S.log.slice(0,3).map(([c,x,m,st])=>{const li=document.createElement('li'),sm=document.createElement('small');sm.textContent=`「${c}」に対して ${'★'.repeat(st)}`;li.append(sm,x);return li}))};
+
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||S.kind)return;const i=+b.dataset.i;if(S.f==null){S.f=i;beep([520,0,.08]);draw()}else{S.l=i;judge()}};
+$('back').onclick=()=>{S.f=null;draw()};
+$('mNormal').onclick=()=>start('normal');$('mEndless').onclick=()=>start('endless');$('again').onclick=()=>start(S.mode);$('home').onclick=()=>{S={v:'title'};draw()};
+$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'音 オフ':'音 オン'};
+$('copy').onclick=async()=>{const b=S.log[0],x=`【バカ論破】${rank()}（${S.score}点）`+(b?`\n「${b[0]}」\n→ ${b[1]}`:'')+'\n#バカ論破';
+ try{await navigator.clipboard.writeText(x);$('copy').textContent='コピーした！'}catch{$('copy').textContent='コピーできなかった'}};
+const boot=d=>{if(d?.v&&!d.type)S=d;draw()},hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
